@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Patient Registration — Polyclinic Radiology{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- ── LEFT: Registration form ───────────────────────────────────────── -->
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-person-plus-fill"></i>
+        Patient Registration &amp; Token Generation
+      </div>
+      <div class="card-body p-4">
+
+        <form method="POST" action="{{ url_for('reception.register') }}" id="reg-form">
+
+          <!-- Row 1: Name + Contact -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Patient Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="name" placeholder="Full name" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Contact Number <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-whatsapp text-success"></i></span>
+                <input type="text" class="form-control" name="contact"
+                       placeholder="03XX-XXXXXXX" pattern="03[0-9]{9}" required/>
+              </div>
+              <div class="form-text">WhatsApp notification will be sent to this number.</div>
+            </div>
+          </div>
+
+          <!-- Row 2: Referral + Scan type -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Referral Source <span class="text-danger">*</span></label>
+              <select class="form-select" name="referral" required>
+                <option value="" disabled selected>Select source</option>
+                <option>OPD</option>
+                <option>Emergency</option>
+                <option>Ward</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Scan Type <span class="text-danger">*</span></label>
+              <select class="form-select" name="scan_type" id="scan-type" required
+                      onchange="updateMachine(this.value)">
+                <option value="" disabled selected>Select scan</option>
+                <option value="X-Ray">X-Ray</option>
+                <option value="Ultrasound">Ultrasound</option>
+                <option value="CT Scan">CT Scan</option>
+                <option value="MRI">MRI</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 3: Machine + Priority -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Imaging Station</label>
+              <select class="form-select" name="machine" id="machine-select">
+                <option>Select scan type first</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Priority Category <span class="text-danger">*</span></label>
+              <select class="form-select" name="priority" id="priority-select" required
+                      onchange="updatePriorityBadge(this.value)">
+                <option value="Routine" selected>Routine</option>
+                <option value="Urgent">Urgent (Emergency)</option>
+                <option value="Elderly">Elderly / Disabled</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Priority indicator bar -->
+          <div id="priority-bar" class="alert alert-success py-2 mb-4 d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill"></i>
+            <span id="priority-msg">Routine patient — standard queue</span>
+          </div>
+
+          <button type="submit" class="btn btn-poli w-100 py-2 fw-semibold fs-5">
+            <i class="bi bi-ticket-perforated me-2"></i>
+            Register &amp; Generate Token
+          </button>
+        </form>
+
+      </div><!-- card-body -->
+    </div><!-- card -->
+  </div><!-- col -->
+
+  <!-- ── RIGHT: AI prediction result + today's summary ─────────────────── -->
+  <div class="col-lg-5">
+
+    <!-- AI Prediction panel (shown after form submit via flash or initial) -->
+    {% if prediction %}
+    <div class="card mb-4 border-0" style="border-left: 5px solid var(--poli-blue) !important; border-radius:10px;">
+      <div class="card-body p-4 text-center">
+        <div class="token-label mb-1">Token Generated</div>
+        <div class="token-now mb-1">{{ token }}</div>
+        <div class="badge bg-secondary mb-3">{{ scan_type }}</div>
+
+        <hr/>
+
+        <div class="token-label mb-1">AI Predicted Wait Time</div>
+        <div style="font-size:2.8rem; font-weight:700; color:#e67e22;" class="mb-1">
+          {{ prediction }} min
+        </div>
+        <div class="text-muted small">
+          Based on {{ queue_ahead }} patients ahead · {{ scan_type }} queue
+        </div>
+
+        <hr/>
+
+        <div class="d-flex align-items-center justify-content-center gap-2 text-success small">
+          <i class="bi bi-whatsapp fs-5"></i>
+          WhatsApp notification sent to {{ contact }}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <!-- Empty state before first registration -->
+    <div class="card mb-4">
+      <div class="card-body p-4 text-center text-muted py-5">
+        <i class="bi bi-ticket-perforated display-4 d-block mb-3 opacity-25"></i>
+        <p class="mb-0">Token and AI wait prediction will appear here after registration.</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Today's summary card -->
+    <div class="card">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-calendar-check"></i> Today's Summary
+      </div>
+      <div class="card-body p-3">
+        <div class="row g-2 text-center">
+          <div class="col-6">
+            <div class="metric-card p-2">
+              <div class="metric-val fs-3">{{ stats.total }}</div>
+              <div class="metric-lbl">Total Registered</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="metric-card p-2 warning">
+              <div class="metric-val fs-3">{{ stats.waiting }}</div>
+              <div class="metric-lbl">Currently Waiting</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="metric-card p-2 danger">
+              <div class="metric-val fs-3">{{ stats.priority }}</div>
+              <div class="metric-lbl">Priority Cases</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="metric-card p-2 success">
+              <div class="metric-val fs-3">{{ stats.done }}</div>
+              <div class="metric-lbl">Completed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- col -->
+</div><!-- row -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const machines = {
+    'X-Ray':      ['X-Ray 01', 'X-Ray 02'],
+    'Ultrasound': ['Ultrasound 01'],
+    'CT Scan':    ['CT Scan 01'],
+    'MRI':        ['MRI 01'],
+  };
+
+  function updateMachine(scan) {
+    const sel = document.getElementById('machine-select');
+    sel.innerHTML = '';
+    (machines[scan] || ['N/A']).forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m; opt.textContent = m;
+      sel.appendChild(opt);
+    });
+  }
+
+  function updatePriorityBadge(val) {
+    const bar = document.getElementById('priority-bar');
+    const msg = document.getElementById('priority-msg');
+    bar.className = 'alert py-2 mb-4 d-flex align-items-center gap-2';
+    if (val === 'Urgent') {
+      bar.classList.add('alert-danger');
+      msg.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> Emergency — patient will be placed at front of queue';
+    } else if (val === 'Elderly') {
+      bar.classList.add('alert-warning');
+      msg.innerHTML = '<i class="bi bi-person-fill me-1"></i> Elderly / Disabled — patient will be placed at front of queue';
+    } else {
+      bar.classList.add('alert-success');
+      msg.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Routine patient — standard queue';
+    }
+  }
+</script>
+{% endblock %}
