@@ -1,0 +1,53 @@
+:root {
+  --poli-blue:    #1a5276;
+  --poli-blue-lt: #d6e4f0;
+  --urgent-bg:    #fadbd8;
+  --urgent-bd:    #e74c3c;
+  --urgent-txt:   #922b21;
+  --elderly-bg:   #fdebd0;
+  --elderly-bd:   #f39c12;
+  --elderly-txt:  #935116;
+}
+
+body { background: #f4f6f9; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+.navbar.bg-poli   { background-color: var(--poli-blue) !important; }
+.navbar-brand,
+.nav-link         { color: rgba(255,255,255,.9) !important; }
+.nav-link:hover,
+.nav-link.active  { color: #fff !important; font-weight: 600; }
+
+.card             { border: none; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.card-header      { background: var(--poli-blue); color: #fff; border-radius: 10px 10px 0 0 !important; font-weight: 600; }
+
+.metric-card      { background: #fff; border-radius: 10px; padding: 1rem 1.25rem;
+                    box-shadow: 0 1px 4px rgba(0,0,0,.07); border-left: 4px solid var(--poli-blue); }
+.metric-val       { font-size: 2rem; font-weight: 600; color: var(--poli-blue); line-height: 1.1; }
+.metric-lbl       { font-size:.75rem; color:#7f8c8d; text-transform:uppercase; letter-spacing:.04em; }
+.metric-card.danger  { border-left-color: #e74c3c; }
+.metric-card.warning { border-left-color: #f39c12; }
+.metric-card.success { border-left-color: #27ae60; }
+.metric-card.danger  .metric-val { color: #e74c3c; }
+.metric-card.warning .metric-val { color: #f39c12; }
+.metric-card.success .metric-val { color: #27ae60; }
+
+.queue-row                   { border-radius:6px; margin-bottom:6px; padding:8px 12px; }
+.queue-row.urgent            { background:var(--urgent-bg);  border-left:4px solid var(--urgent-bd); }
+.queue-row.elderly           { background:var(--elderly-bg); border-left:4px solid var(--elderly-bd); }
+.queue-row.routine           { background:#f8f9fa;           border-left:4px solid #dee2e6; }
+
+.badge-urgent  { background:var(--urgent-bg);  color:var(--urgent-txt);  border:1px solid var(--urgent-bd);
+                 padding:2px 10px; border-radius:20px; font-size:.72rem; font-weight:500; }
+.badge-elderly { background:var(--elderly-bg); color:var(--elderly-txt); border:1px solid var(--elderly-bd);
+                 padding:2px 10px; border-radius:20px; font-size:.72rem; font-weight:500; }
+.badge-routine { background:#d5f5e3; color:#1e8449; border:1px solid #82e0aa;
+                 padding:2px 10px; border-radius:20px; font-size:.72rem; font-weight:500; }
+
+.token-now     { font-size:5rem; font-weight:700; color:var(--poli-blue); line-height:1; }
+.token-label   { font-size:.82rem; text-transform:uppercase; letter-spacing:.1em; color:#7f8c8d; }
+
+.btn-poli      { background:var(--poli-blue); color:#fff; border:none; }
+.btn-poli:hover{ background:#154360; color:#fff; }
+
+.table thead th { background:var(--poli-blue-lt); color:var(--poli-blue);
+                  font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
