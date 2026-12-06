@@ -9,6 +9,7 @@ import Technician    from './pages/Technician'
 import Reports       from './pages/Reports'
 import Notifications from './pages/Notifications'
 import UserManagement from './pages/UserManagement'
+import Stations      from './pages/Stations'
 
 function Protected({ children, roles }) {
   const { user, loading } = useAuth()
@@ -83,6 +84,11 @@ export default function App() {
         <Route path="/users" element={
           <Protected roles={['admin']}>
             <Layout><UserManagement/></Layout>
+          </Protected>
+        }/>
+        <Route path="/stations" element={
+          <Protected roles={['admin']}>
+            <Layout><Stations/></Layout>
           </Protected>
         }/>
 

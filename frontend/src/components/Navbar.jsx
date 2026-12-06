@@ -78,6 +78,12 @@ export default function Navbar() {
                   <i className="bi bi-people me-1"/>Staff
                 </NavLink>
               </li>
+              <li className="nav-item">
+                <NavLink className={({isActive})=>`nav-link${isActive?' active':''}`}
+                  to="/stations">
+                  <i className="bi bi-hospital me-1"/>Stations
+                </NavLink>
+              </li>
             </>
           )}
 
